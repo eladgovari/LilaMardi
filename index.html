@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -117,7 +117,9 @@ h2.section {
 
 .langbar { display: flex; align-items: center; gap: 6px; margin: 16px 0 8px; flex-wrap: wrap; }
 .langbar .lbl { color: var(--ink2); font-size: 12.5px; margin-inline-end: 4px; }
+.langbtn svg { width: 20px; height: 14px; display: block; border-radius: 2px; }
 .langbtn {
+  display: inline-flex; align-items: center; padding: 5px 10px;
   border: 1px solid var(--hairline); color: var(--ink2); background: transparent;
   font-size: 13px; padding: 5px 13px; border-radius: 999px; cursor: pointer;
   font-family: inherit;
@@ -154,13 +156,78 @@ const PORTRAIT = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAQFBQk
 const SPOTIFY = "https://open.spotify.com/album/1jdAHGOACLDhySfmH5hNUl";
 const esc = (s) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
-const LANGS = [["he","עברית"],["en","English"],["none","ללא"]];
+const I18N = {
+  he: {
+    dir: "rtl",
+    sub: "8 שירים · מילים ותרגום לעברית",
+    intro: `המילים המלאות לשירי האלבום <bdi>Après 23h</bdi> של <bdi>Lila Mardi</bdi>, בצרפתית ובתרגום לעברית.`,
+    langLabel: "שפה:",
+    listenAlbum: `להאזנה ב-<bdi>Spotify</bdi>`,
+    listenSong: `להאזנה בשיר ב-<bdi>Spotify</bdi>`,
+    count: "8 שירים",
+    tracklist: "רשימת השירים",
+    singer: "הזמרת",
+    listenSec: "האזנה",
+    prev: "השיר הקודם", all: "כל השירים", next: "השיר הבא",
+    songOf: (n, t) => `שיר ${n} מתוך ${t}`,
+    hint: `הנגן של <bdi>YouTube</bdi>: מנגן את השיר כאן, בלי לצאת מהאתר.`,
+    footer: "המילים כפי שהתפרסמו בחוברת האלבום, דצמבר 2026.",
+    coverAlt: "Lila Mardi שרה לאולפן, שחור-לבן",
+    portraitAlt: "Lila Mardi, דיוקן בתאורת במה חמה",
+  },
+  en: {
+    dir: "ltr",
+    sub: "8 songs · Lyrics with translation",
+    intro: `The complete lyrics of <bdi>Lila Mardi</bdi>'s album <bdi>Après 23h</bdi>, in French with translation.`,
+    langLabel: "Language:",
+    listenAlbum: "Listen on Spotify",
+    listenSong: "Listen to this song on Spotify",
+    count: "8 songs",
+    tracklist: "Track list",
+    singer: "The singer",
+    listenSec: "Listen",
+    prev: "Previous", all: "All songs", next: "Next",
+    songOf: (n, t) => `Song ${n} of ${t}`,
+    hint: `The <bdi>YouTube</bdi> player: plays the song right here, without leaving the site.`,
+    footer: "Lyrics as published in the album booklet, December 2026.",
+    coverAlt: "Lila Mardi singing in a studio, black and white",
+    portraitAlt: "Lila Mardi, portrait in warm stage light",
+  },
+  fr: {
+    dir: "ltr",
+    sub: "8 chansons · Paroles et traduction",
+    intro: `Les paroles complètes de l'album <bdi>Après 23h</bdi> de <bdi>Lila Mardi</bdi>, en français avec traduction.`,
+    langLabel: "Langue :",
+    listenAlbum: "Écouter sur Spotify",
+    listenSong: "Écouter la chanson sur Spotify",
+    count: "8 chansons",
+    tracklist: "Liste des chansons",
+    singer: "L'artiste",
+    listenSec: "Écouter",
+    prev: "Précédente", all: "Chansons", next: "Suivante",
+    songOf: (n, t) => `Chanson ${n} sur ${t}`,
+    hint: `Le lecteur <bdi>YouTube</bdi> : lit la chanson ici, sans quitter le site.`,
+    footer: "Paroles telles que publiées dans le livret de l'album, décembre 2026.",
+    coverAlt: "Lila Mardi chante en studio, noir et blanc",
+    portraitAlt: "Lila Mardi, portrait sous une lumière de scène chaude",
+  },
+};
+const FLAG_HE = `<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><rect y="2.2" width="24" height="2.4" fill="#0038b8"/><rect y="11.4" width="24" height="2.4" fill="#0038b8"/><g fill="none" stroke="#0038b8" stroke-width="1"><path d="M12 5 15.3 10.7 H8.7 Z"/><path d="M12 11 8.7 5.3 H15.3 Z"/></g></svg>`;
+const FLAG_US = `<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#B22234"/><g fill="#fff"><rect y="1.23" width="24" height="1.23"/><rect y="3.69" width="24" height="1.23"/><rect y="6.15" width="24" height="1.23"/><rect y="8.61" width="24" height="1.23"/><rect y="11.07" width="24" height="1.23"/><rect y="13.53" width="24" height="1.23"/></g><rect width="10" height="8.6" fill="#3C3B6E"/><g fill="#fff"><circle cx="2" cy="1.8" r=".8"/><circle cx="5" cy="1.8" r=".8"/><circle cx="8" cy="1.8" r=".8"/><circle cx="2" cy="4.3" r=".8"/><circle cx="5" cy="4.3" r=".8"/><circle cx="8" cy="4.3" r=".8"/><circle cx="2" cy="6.8" r=".8"/><circle cx="5" cy="6.8" r=".8"/><circle cx="8" cy="6.8" r=".8"/></g></svg>`;
+const FLAG_FR = `<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="8" height="16" fill="#0055A4"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#EF4135"/></svg>`;
+const LANGS = [["he",FLAG_HE,"עברית"],["en",FLAG_US,"English"],["fr",FLAG_FR,"Français"]];
 let LANG = localStorage.getItem("lila-lang") || "he";
-if (!LANGS.some(l => l[0] === LANG)) LANG = "he";
-function setLang(l) { LANG = l; localStorage.setItem("lila-lang", l); route(); }
+if (LANG === "none") LANG = "fr";
+if (!I18N[LANG]) LANG = "he";
+const T = () => I18N[LANG];
+function applyDir() {
+  document.documentElement.dir = I18N[LANG].dir;
+  document.documentElement.lang = LANG;
+}
+function setLang(l) { LANG = l; localStorage.setItem("lila-lang", l); applyDir(); route(); }
 function langbar() {
-  return `<div class="langbar" dir="rtl"><span class="lbl">תרגום:</span>${LANGS.map(([id,label]) =>
-    `<button class="langbtn${id === LANG ? " active" : ""}" onclick="setLang('${id}')">${label}</button>`).join("")}</div>`;
+  return `<div class="langbar"><span class="lbl">${T().langLabel}</span>${LANGS.map(([id,flag,name]) =>
+    `<button class="langbtn${id === LANG ? " active" : ""}" onclick="setLang('${id}')" aria-label="${name}" title="${name}">${flag}</button>`).join("")}</div>`;
 }
 function transline(p) {
   if (LANG === "he") return `<p class="he" dir="rtl" lang="he">${esc(p.he)}</p>`;
@@ -169,60 +236,62 @@ function transline(p) {
 }
 
 function home() {
+  const t = T();
   return `
   <div class="hero">
-    <img src="${COVER}" alt="Lila Mardi שרה לאולפן, שחור-לבן">
+    <img src="${COVER}" alt="${esc(t.coverAlt)}">
     <div class="veil"></div>
     <div class="titles">
-      <h1>Lila Mardi · Après 23h</h1>
-      <div class="sub">8 שירים · מילים ותרגום לעברית</div>
+      <h1 dir="ltr">Lila Mardi · Après 23h</h1>
+      <div class="sub">${t.sub}</div>
     </div>
   </div>
-  <p class="intro">המילים המלאות לשירי האלבום Après 23h של Lila Mardi, בצרפתית ובתרגום לעברית.</p>
+  <p class="intro">${t.intro}</p>
   ${langbar()}
-  <div class="listen"><a href="${SPOTIFY}" target="_blank" rel="noopener">להאזנה ב-Spotify</a></div>
-  <p class="section-label">8 שירים</p>
-  <h2 class="section">רשימת השירים</h2>
+  <div class="listen"><a href="${SPOTIFY}" target="_blank" rel="noopener">${t.listenAlbum}</a></div>
+  <p class="section-label">${t.count}</p>
+  <h2 class="section">${t.tracklist}</h2>
   <nav class="tracks">
     ${SONGS.map(s => `
     <a class="track" href="#/song/${s.number}">
       <span class="num">${s.number}</span>
       <span class="titles2">
         <span class="fr" dir="ltr">${esc(s.title_fr)}</span>
-        <span class="he" dir="rtl">${esc(s.title_he)}</span>
+        ${LANG === "he" ? `<span class="he" dir="rtl">${esc(s.title_he)}</span>` : ""}
       </span>
       <span class="chev" aria-hidden="true">›</span>
     </a>`).join("")}
   </nav>
-  <p class="section-label">הזמרת</p>
-  <h2 class="section">Lila Mardi</h2>
-  <div class="portrait"><img src="${PORTRAIT}" alt="Lila Mardi, דיוקן בתאורת במה חמה"></div>
-  <footer>המילים כפי שהתפרסמו בחוברת האלבום, דצמבר 2026.</footer>`;
+  <p class="section-label">${t.singer}</p>
+  <h2 class="section" dir="ltr">Lila Mardi</h2>
+  <div class="portrait"><img src="${PORTRAIT}" alt="${esc(t.portraitAlt)}"></div>
+  <footer>${t.footer}</footer>`;
 }
 
 function song(n) {
   const s = SONGS.find(x => x.number === n);
   if (!s) return home();
+  const t = T();
   const prev = SONGS.find(x => x.number === (n === 1 ? SONGS.length : n - 1));
   const next = SONGS.find(x => x.number === (n === SONGS.length ? 1 : n + 1));
   return `
-  <div class="topbar" dir="rtl">
-    <a href="#/song/${prev.number}">השיר הקודם</a>
-    <a href="#/">כל השירים</a>
-    <a href="#/song/${next.number}">השיר הבא</a>
-    <a class="gold" href="${s.spt}" target="_blank" rel="noopener">להאזנה ב-Spotify</a>
+  <div class="topbar">
+    <a href="#/song/${prev.number}">${t.prev}</a>
+    <a href="#/">${t.all}</a>
+    <a href="#/song/${next.number}">${t.next}</a>
+    <a class="gold" href="${s.spt}" target="_blank" rel="noopener">${t.listenAlbum}</a>
   </div>
   <div class="topbar-spacer"></div>
   ${langbar()}
   <div class="songhead">
-    <div class="songnum" dir="rtl">שיר ${s.number} מתוך ${SONGS.length}</div>
+    <div class="songnum">${t.songOf(s.number, SONGS.length)}</div>
     <h1 class="songtitle" dir="ltr">${esc(s.title_fr)}</h1>
-    <div class="songhe" dir="rtl">${esc(s.title_he)}</div>
+    ${LANG === "he" ? `<div class="songhe" dir="rtl">${esc(s.title_he)}</div>` : ""}
   </div>
-  <p class="section-label">האזנה</p>
+  <p class="section-label">${t.listenSec}</p>
   <div class="player">
-    <div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${s.yt}" title="${esc(s.title_fr)} — ניגון" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
-    <div class="hint" dir="rtl">הנגן של YouTube — מנגן את השיר כאן, בלי לצאת מהאתר.</div>
+    <div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${s.yt}" title="${esc(s.title_fr)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+    <div class="hint">${t.hint}</div>
   </div>
   <div>
     ${s.stanzas.map(st => `<div class="stanza">${st.map(p => `
@@ -231,11 +300,12 @@ function song(n) {
         ${transline(p)}
       </div>`).join("")}</div>`).join("")}
   </div>
-  <div class="listen"><a href="${s.spt}" target="_blank" rel="noopener">להאזנה בשיר ב-Spotify</a></div>
-  <footer>המילים כפי שהתפרסמו בחוברת האלבום, דצמבר 2026.</footer>`;
+  <div class="listen"><a href="${s.spt}" target="_blank" rel="noopener">${t.listenSong}</a></div>
+  <footer>${t.footer}</footer>`;
 }
 
 function route() {
+  applyDir();
   const m = location.hash.match(/^#\/song\/(\d+)$/);
   const app = document.getElementById("app");
   app.innerHTML = m ? song(parseInt(m[1], 10)) : home();
