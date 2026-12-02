@@ -90,7 +90,7 @@ h2.section {
 .portrait img { display: block; width: 100%; height: auto; border-radius: 14px; }
 
 .songhead { margin: 6px 0 26px; }
-.canvas-hero { position: relative; margin: -14px -20px 18px; height: 240px; overflow: hidden; border-radius: 0 0 20px 20px; }
+.canvas-hero { position: relative; margin: 2px -20px 18px; height: 240px; overflow: hidden; border-radius: 0 0 20px 20px; }
 .canvas-hero video.cv { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; background: #000; }
 .canvas-hero .cv-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(22,17,15,.15) 30%, rgba(22,17,15,.92) 96%); }
 .canvas-hero .songhead { position: absolute; bottom: 10px; inset-inline: 20px; margin: 0; }
@@ -125,9 +125,21 @@ h2.section {
   background: #000; border: 1px solid var(--hairline);
 }
 .player iframe { width: 100%; height: 100%; border: 0; display: block; }
-.player .hint { color: var(--ink2); font-size: 12px; margin-top: 6px; }
+.playerbar {
+  display: flex; align-items: center; gap: 12px; width: 100%; height: 64px;
+  padding: 6px; padding-inline-end: 12px;
+  border: 1px solid var(--hairline); border-radius: 14px;
+  background: rgba(243,236,230,.04); cursor: pointer;
+  font: inherit; color: var(--ink); text-align: start;
+}
+.playerbar:hover { background: rgba(243,236,230,.08); }
+.playerbar .thumb { position: relative; width: 52px; height: 52px; border-radius: 10px; overflow: hidden; flex: none; }
+.playerbar .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.playerbar .thumb .tri { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.35); }
+.playerbar .lbl { font-size: 15px; font-weight: 600; }
+.playerbar .yt { margin-inline-start: auto; color: var(--ink2); font-size: 12px; flex: none; }
 
-.langbar { display: flex; align-items: center; gap: 6px; margin: 16px 0 8px; flex-wrap: wrap; }
+.langbar { display: flex; align-items: center; gap: 6px; margin: 16px 0 10px; flex-wrap: wrap; }
 .langbar .lbl { color: var(--ink2); font-size: 12.5px; margin-inline-end: 4px; }
 .langbtn svg { width: 20px; height: 14px; display: block; border-radius: 2px; }
 .langbtn {
@@ -179,10 +191,9 @@ const I18N = {
     count: "8 שירים",
     tracklist: "רשימת השירים",
     singer: "הזמרת",
-    listenSec: "האזנה",
+    playSong: "נגן את השיר",
     prev: "השיר הקודם", all: "כל השירים", next: "השיר הבא",
     songOf: (n, t) => `שיר ${n} מתוך ${t}`,
-    hint: `הנגן של <bdi>YouTube</bdi>: מנגן את השיר כאן, בלי לצאת מהאתר.`,
     footer: "המילים כפי שהתפרסמו בחוברת האלבום, דצמבר 2026.",
     coverAlt: "Lila Mardi שרה לאולפן, שחור-לבן",
     portraitAlt: "Lila Mardi, דיוקן בתאורת במה חמה",
@@ -197,10 +208,9 @@ const I18N = {
     count: "8 songs",
     tracklist: "Track list",
     singer: "The singer",
-    listenSec: "Listen",
+    playSong: "Play this song",
     prev: "Previous", all: "All songs", next: "Next",
     songOf: (n, t) => `Song ${n} of ${t}`,
-    hint: `The <bdi>YouTube</bdi> player: plays the song right here, without leaving the site.`,
     footer: "Lyrics as published in the album booklet, December 2026.",
     coverAlt: "Lila Mardi singing in a studio, black and white",
     portraitAlt: "Lila Mardi, portrait in warm stage light",
@@ -215,10 +225,9 @@ const I18N = {
     count: "8 chansons",
     tracklist: "Liste des chansons",
     singer: "L'artiste",
-    listenSec: "Écouter",
+    playSong: "Lire la chanson",
     prev: "Précédente", all: "Chansons", next: "Suivante",
     songOf: (n, t) => `Chanson ${n} sur ${t}`,
-    hint: `Le lecteur <bdi>YouTube</bdi> : lit la chanson ici, sans quitter le site.`,
     footer: "Paroles telles que publiées dans le livret de l'album, décembre 2026.",
     coverAlt: "Lila Mardi chante en studio, noir et blanc",
     portraitAlt: "Lila Mardi, portrait sous une lumière de scène chaude",
@@ -306,10 +315,12 @@ function song(n) {
       ${LANG === "he" ? `<div class="songhe" dir="rtl">${esc(s.title_he)}</div>` : ""}
     </div>
   </div>
-  <p class="section-label">${t.listenSec}</p>
   <div class="player">
-    <div class="frame"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${s.yt}" title="${esc(s.title_fr)} — YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
-    <div class="hint">${t.hint}</div>
+    <button class="playerbar" data-yt="${s.yt}" aria-label="${t.playSong} — ${esc(s.title_fr)}">
+      <span class="thumb"><img src="song${s.number}.jpg" alt="" loading="lazy"><span class="tri"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></span>
+      <span class="lbl">${t.playSong}</span>
+      <span class="yt">YouTube</span>
+    </button>
   </div>
   <div>
     ${s.stanzas.map(st => `<div class="stanza">${st.map(p => `
@@ -329,6 +340,11 @@ function route() {
   app.innerHTML = m ? song(parseInt(m[1], 10)) : home();
   window.scrollTo(0, 0);
 }
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".playerbar");
+  if (!b) return;
+  b.closest(".player").innerHTML = `<div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1" title="YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+});
 window.addEventListener("hashchange", route);
 route();
 </script>
