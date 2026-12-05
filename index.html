@@ -88,17 +88,28 @@ h2.section {
 
 .tracks { display: flex; flex-direction: column; margin-bottom: 40px; }
 .track {
-  display: flex; align-items: center; gap: 14px;
-  padding: 13px 2px; border-top: 1px solid var(--hairline);
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 2px; border-top: 1px solid var(--hairline);
+  color: var(--ink);
+}
+.track .tmain {
+  display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0;
   text-decoration: none; color: var(--ink);
 }
+.track .lyr {
+  flex: none; font-size: 12.5px; padding: 7px 12px; white-space: nowrap;
+  border: 1px solid var(--accent); color: var(--accent); border-radius: 999px;
+  text-decoration: none; background: transparent;
+}
+.track .lyr:hover { background: var(--accent); color: var(--accent-ink); }
+#lyrics { scroll-margin-top: 62px; }
 .track:first-child { border-top: none; }
 .track .num { color: var(--ink2); font-size: 13px; min-width: 18px; text-align: center; }
 .track .titles2 { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
 .track .fr { font-weight: 700; font-size: 14.5px; }
 .track .he { color: var(--ink2); font-size: 13px; text-align: end; }
 .track .chev { color: var(--ink2); font-size: 18px; }
-.track:hover .fr { text-decoration: underline; }
+.track .tmain:hover .fr { text-decoration: underline; }
 
 .portrait { margin: 0 0 8px; }
 .portrait img { display: block; width: 100%; height: auto; border-radius: 14px; }
@@ -220,6 +231,7 @@ const I18N = {
     tracklist: "רשימת השירים",
     singer: "הזמרת",
     playSong: "נגן את השיר",
+    lyricsBtn: "מילים ותרגום",
     prev: "השיר הקודם", all: "כל השירים", next: "השיר הבא",
     songOf: (n, t) => `שיר ${n} מתוך ${t}`,
     shareLine: "אהבתם? שתפו עם חברים",
@@ -241,6 +253,7 @@ const I18N = {
     tracklist: "Track list",
     singer: "The singer",
     playSong: "Play this song",
+    lyricsBtn: "Lyrics & translation",
     prev: "Previous", all: "All songs", next: "Next",
     songOf: (n, t) => `Song ${n} of ${t}`,
     shareLine: "Like it? Share it with friends",
@@ -262,6 +275,7 @@ const I18N = {
     tracklist: "Liste des chansons",
     singer: "L'artiste",
     playSong: "Lire la chanson",
+    lyricsBtn: "Paroles",
     prev: "Précédente", all: "Chansons", next: "Suivante",
     songOf: (n, t) => `Chanson ${n} sur ${t}`,
     shareLine: "Vous aimez ? Partagez avec vos amis",
@@ -279,13 +293,20 @@ const FLAG_FR = `<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="8" hei
 const LANGS = [["he",FLAG_HE,"עברית"],["en",FLAG_US,"English"],["fr",FLAG_FR,"Français"]];
 let LANG = localStorage.getItem("lila-lang") || "he";
 if (LANG === "none") LANG = "fr";
+const QLANG = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+if (I18N[QLANG]) { LANG = QLANG; try { localStorage.setItem("lila-lang", LANG); } catch (e) {} }
 if (!I18N[LANG]) LANG = "he";
+const withLang = (url) => url + (url.includes("?") ? "&" : "?") + "lang=" + LANG;
 const T = () => I18N[LANG];
 function applyDir() {
   document.documentElement.dir = I18N[LANG].dir;
   document.documentElement.lang = LANG;
 }
-function setLang(l) { LANG = l; localStorage.setItem("lila-lang", l); applyDir(); route(); }
+function setLang(l) {
+  LANG = l; localStorage.setItem("lila-lang", l);
+  try { const u = new URL(location.href); u.searchParams.set("lang", l); history.replaceState(null, "", u.toString()); } catch (e) {}
+  applyDir(); route(true);
+}
 function langbar() {
   return `<div class="langbar"><span class="lbl">${T().langLabel}</span>${LANGS.map(([id,flag,name]) =>
     `<button class="langbtn${id === LANG ? " active" : ""}" onclick="setLang('${id}')" aria-label="${name}" title="${name}">${flag}</button>`).join("")}</div>`;
@@ -310,19 +331,21 @@ function home() {
   ${langbar()}
   <div class="cta">
     <a class="spotify" href="${SPOTIFY}" target="_blank" rel="noopener">${t.listenAlbum}</a>
-    <a class="wa" href="https://wa.me/?text=${encodeURIComponent(t.shareAlbumMsg + '\n' + SITE + '/')}" target="_blank" rel="noopener">${WA_ICON}<span>${t.shareBtn}</span></a>
+    <a class="wa" href="https://wa.me/?text=${encodeURIComponent(t.shareAlbumMsg + '\n' + SITE + '/?lang=' + LANG)}" target="_blank" rel="noopener">${WA_ICON}<span>${t.shareBtn}</span></a>
   </div>
   <h2 class="section">${t.tracklist}</h2>
   <nav class="tracks">
     ${SONGS.map(s => `
-    <a class="track" href="#/song/${s.number}">
-      <span class="num">${s.number}</span>
-      <span class="titles2">
-        <span class="fr" dir="ltr">${esc(s.title_fr)}</span>
-        ${LANG === "he" ? `<span class="he" dir="rtl">${esc(s.title_he)}</span>` : ""}
-      </span>
-      <span class="chev" aria-hidden="true">›</span>
-    </a>`).join("")}
+    <div class="track">
+      <a class="tmain" href="#/song/${s.number}">
+        <span class="num">${s.number}</span>
+        <span class="titles2">
+          <span class="fr" dir="ltr">${esc(s.title_fr)}</span>
+          ${LANG === "he" ? `<span class="he" dir="rtl">${esc(s.title_he)}</span>` : ""}
+        </span>
+      </a>
+      <a class="lyr" href="#/song/${s.number}/lyrics">${t.lyricsBtn}</a>
+    </div>`).join("")}
   </nav>
   <h2 class="section" dir="ltr">Lila Mardi</h2>
   <div class="portrait"><img src="${PORTRAIT}" alt="${esc(t.portraitAlt)}"></div>`;
@@ -362,7 +385,7 @@ function song(n) {
     </button>
     <div class="frame collapsed" id="ytframe"><div id="ytmount"></div></div>
   </div>
-  <div>
+  <div id="lyrics">
     ${s.stanzas.map(st => `<div class="stanza">${st.map(p => `
       <div class="pair">
         <p class="fr" dir="ltr" lang="fr">${esc(p.fr)}</p>
@@ -371,7 +394,7 @@ function song(n) {
   </div>
   <div class="share">
     <p class="line">${t.shareLine}</p>
-    <a class="wa" href="https://wa.me/?text=${encodeURIComponent(t.shareMsg(s.title_fr) + '\n' + SITE + '/#/song/' + s.number)}" target="_blank" rel="noopener">${WA_ICON}<span>${t.shareBtn}</span></a>
+    <a class="wa" href="https://wa.me/?text=${encodeURIComponent(t.shareMsg(s.title_fr) + '\n' + SITE + '/?lang=' + LANG + '#/song/' + s.number)}" target="_blank" rel="noopener">${WA_ICON}<span>${t.shareBtn}</span></a>
   </div>
   <div class="listen"><a href="${s.spt}" target="_blank" rel="noopener">${t.listenSong}</a></div>`;
 }
@@ -403,13 +426,15 @@ function setupPlayer(s) {
   if (window.YT && YT.Player) create(); else ytPending.push(create);
 }
 
-function route() {
+function route(keepScroll) {
   applyDir();
-  const m = location.hash.match(/^#\/song\/(\d+)$/);
+  const m = location.hash.match(/^#\/song\/(\d+)(\/lyrics)?$/);
   const app = document.getElementById("app");
   app.innerHTML = m ? song(parseInt(m[1], 10)) : home();
   setupPlayer(m ? SONGS.find(x => x.number === parseInt(m[1], 10)) : null);
-  window.scrollTo(0, 0);
+  const toLyrics = !!(m && m[2]);
+  if (toLyrics) { const el = document.getElementById("lyrics"); if (el) el.scrollIntoView(); else window.scrollTo(0, 0); }
+  else if (keepScroll !== true) window.scrollTo(0, 0);
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".playerbar");
